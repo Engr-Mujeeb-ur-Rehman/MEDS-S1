@@ -15,7 +15,7 @@ module tb_meds_s1_gpio_core;
   logic err;
 
   tri [7:0] pins;
-  wire [7:0] gpio_i;
+  logic [7:0] gpio_i;
   logic [7:0] gpio_o;
   logic [7:0] gpio_oe_o;
   logic drive_enable;
