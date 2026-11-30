@@ -36,6 +36,7 @@ venv/
 *.swp
 *~
 .DS_Store
+*Zone.Identifier
 
 # Generated documentation intermediates
 docs/MEDS-S1-Specification.html
