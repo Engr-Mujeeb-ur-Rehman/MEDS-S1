@@ -12,8 +12,11 @@ core. It contains no duplicated AXI channel state machines.
 ## Interface
 The wrapper uses lite_req_t and lite_rsp_t from
 rtl/fabric/meds_s1_lite_pkg.sv. Clock and reset are clk_i and rst_ni.
-The physical interface is gpio_pin_io[7:0]; gpio_irq_o[7:0] carries
-sticky per-pin interrupt status.
+The GPIO logic interface is `gpio_i[7:0]`, `gpio_o[7:0]` and
+`gpio_oe_o[7:0]`; `gpio_irq_o[7:0]` carries sticky per-pin interrupt status.
+The wrapper has no tri-state drivers. Board-level logic must connect these
+signals to physical pads through the appropriate I/O buffer. KC705 I/O-buffer
+integration remains part of the T-08 board top, which is not yet present.
 
 ## Implementation
 meds_s1_lite_regif presents a 32-bit register interface to

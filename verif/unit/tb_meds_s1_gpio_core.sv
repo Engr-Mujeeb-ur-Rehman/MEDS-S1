@@ -15,13 +15,20 @@ module tb_meds_s1_gpio_core;
   logic err;
 
   tri [7:0] pins;
+  wire [7:0] gpio_i;
+  logic [7:0] gpio_o;
+  logic [7:0] gpio_oe_o;
   logic drive_enable;
   logic [7:0] external_value;
   logic [7:0] irq;
 
   int unsigned checks = 0;
 
-  assign pins = drive_enable ? external_value : 8'bz;
+  for (genvar pin = 0; pin < 8; pin++) begin : gen_pad_model
+    assign pins[pin] = gpio_oe_o[pin] ? gpio_o[pin] :
+                       drive_enable ? external_value[pin] : 1'bz;
+  end
+  assign gpio_i = pins;
 
   meds_s1_gpio_core dut (
     .clk_i,
@@ -32,7 +39,9 @@ module tb_meds_s1_gpio_core;
     .reg_wstrb_i(wstrb),
     .reg_rdata_o(rdata),
     .reg_err_o(err),
-    .gpio_pin_io(pins),
+    .gpio_i,
+    .gpio_o,
+    .gpio_oe_o,
     .gpio_irq_o(irq)
   );
 
@@ -102,15 +111,17 @@ module tb_meds_s1_gpio_core;
 
     write_reg('h04, 'ha5);
     write_reg('h00, 'hff);
-    check32("output value", {24'b0, pins}, 'ha5);
+    check32("output value", {24'b0, gpio_o}, 'ha5);
+    check32("output enable", {24'b0, gpio_oe_o}, 'hff);
 
     write_reg('h04, 0, 4'b0000);
-    check32("zero-strobe ignored", {24'b0, pins}, 'ha5);
+    check32("zero-strobe ignored", {24'b0, gpio_o}, 'ha5);
 
     write_reg('h04, 0, 4'b0010);
-    check32("reserved-byte ignored", {24'b0, pins}, 'ha5);
+    check32("reserved-byte ignored", {24'b0, gpio_o}, 'ha5);
 
     write_reg('h00, 0);
+    check32("output disabled", {24'b0, gpio_oe_o}, 0);
 
     @(negedge clk_i);
     drive_enable = 1'b1;

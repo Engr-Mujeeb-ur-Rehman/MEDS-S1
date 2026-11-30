@@ -9,6 +9,12 @@ Implements eight GPIO pins, per-pin direction and output storage,
 synchronized input sampling, both-edge detection and sticky per-pin
 interrupt status. It contains no AXI handshake implementation.
 
+## GPIO pin interface
+`gpio_i[7:0]` carries the sampled pad values into the core. `gpio_o[7:0]`
+is the output latch, and `gpio_oe_o[7:0]` is the output enable derived from
+the direction register (one means output). The core contains no tri-state
+drivers; board-level logic connects these signals to the physical pads.
+
 ## Register interface
 reg_addr_i is an aligned byte offset. reg_we_i enables a write.
 reg_wdata_i contains 32-bit register data and reg_wstrb_i selects bytes.
@@ -45,3 +51,5 @@ priority, and invalid register addresses.
 
 Verification covers the core register interface and GPIO behavior.
 It does not verify AXI, PLIC or software integration.
+The testbench models the external pad and checks the separate input, output
+and output-enable signals; it does not instantiate a board I/O buffer.

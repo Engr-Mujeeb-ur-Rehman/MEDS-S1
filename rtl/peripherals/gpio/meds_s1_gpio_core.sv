@@ -17,7 +17,9 @@ module meds_s1_gpio_core #(
   output logic [31:0]       reg_rdata_o,
   output logic              reg_err_o,
 
-  inout  logic [7:0]        gpio_pin_io,
+  input  logic [7:0]        gpio_i,
+  output logic [7:0]        gpio_o,
+  output logic [7:0]        gpio_oe_o,
   output logic [7:0]        gpio_irq_o
 );
 
@@ -42,9 +44,12 @@ module meds_s1_gpio_core #(
   meds_s1_gpio_sync u_input_sync (
     .clk_i,
     .rst_ni,
-    .async_i(gpio_pin_io),
+    .async_i(gpio_i),
     .sync_o(synchronized_input)
   );
+
+  assign gpio_o    = output_q;
+  assign gpio_oe_o = direction_q;
 
   assign write_low_byte =
       reg_we_i && !reg_err_o && reg_wstrb_i[0];
@@ -55,11 +60,6 @@ module meds_s1_gpio_core #(
 
   // Preserve the existing both-edge behavior.
   assign edge_event = synchronized_input ^ previous_input_q;
-
-  for (genvar pin = 0; pin < 8; pin++) begin : gen_pins
-    assign gpio_pin_io[pin] =
-        direction_q[pin] ? output_q[pin] : 1'bz;
-  end
 
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin

@@ -13,7 +13,9 @@ module meds_s1_gpio
   input  logic       rst_ni,
   input  lite_req_t  lite_req_i,
   output lite_rsp_t  lite_rsp_o,
-  inout  logic [7:0] gpio_pin_io,
+  input  logic [7:0] gpio_i,
+  output logic [7:0] gpio_o,
+  output logic [7:0] gpio_oe_o,
   output logic [7:0] gpio_irq_o
 );
 
@@ -51,7 +53,9 @@ module meds_s1_gpio
     .reg_rdata_o(reg_rdata),
     .reg_err_o(reg_err),
 
-    .gpio_pin_io,
+    .gpio_i,
+    .gpio_o,
+    .gpio_oe_o,
     .gpio_irq_o
   );
 
