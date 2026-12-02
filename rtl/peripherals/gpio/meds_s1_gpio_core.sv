@@ -41,7 +41,9 @@ module meds_s1_gpio_core #(
       $fatal(1, "GPIO ADDR_W must be at least 4");
   end
 
-  meds_s1_gpio_sync u_input_sync (
+  meds_s1_sync #(
+    .WIDTH(8)
+  ) u_input_sync (
     .clk_i,
     .rst_ni,
     .async_i(gpio_i),

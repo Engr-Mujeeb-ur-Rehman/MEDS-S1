@@ -15,6 +15,12 @@ is the output latch, and `gpio_oe_o[7:0]` is the output enable derived from
 the direction register (one means output). The core contains no tri-state
 drivers; board-level logic connects these signals to the physical pads.
 
+## Input synchronization
+`gpio_i[7:0]` passes through the shared `meds_s1_sync` primitive with
+`WIDTH=8` before it is read or used for edge detection. The synchronizer
+reduces metastability propagation risk for independent input bits; it
+does not debounce them or guarantee coherent capture of the whole byte.
+
 ## Register interface
 reg_addr_i is an aligned byte offset. reg_we_i enables a write.
 reg_wdata_i contains 32-bit register data and reg_wstrb_i selects bytes.
